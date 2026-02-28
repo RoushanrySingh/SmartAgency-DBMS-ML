@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>SmartAgency Ultimate</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(to right, #1d4350, #a43931);
+            padding: 30px;
+            color: white;
+        }
+
+        .card {
+            background: white;
+            color: black;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+        }
+
+        button {
+            padding: 8px 15px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>SmartAgency Ultimate 🚀</h1>
+    <button onclick="logout()">Logout</button>
+
+    <div class="card">
+        <h3>Login</h3>
+        Email:<input id="loginEmail">
+        Password:<input type="password" id="loginPass">
+        <button onclick="login()">Login</button>
+        <p id="loginResult"></p>
+    </div>
+
+    <div class="card">
+        <h3>Compare All</h3>
+        <button onclick="compare()">Check</button>
+        <p id="compareResult"></p>
+    </div>
+
+    <div class="card">
+        <h3>Book Package</h3>
+        Package ID:<input id="packageId">
+        <button onclick="book()">Book</button>
+        <p id="bookResult"></p>
+    </div>
+
+    <div class="card">
+        <h3>Frequent Reward</h3>
+        <button onclick="checkFrequent()">Check</button>
+        <p id="frequentResult"></p>
+    </div>
+
+    <div class="card">
+        <h3>Admin Add Destination</h3>
+        Destination:<input id="newDest">
+        Price:<input id="newPrice">
+        <button onclick="addDestination()">Add</button>
+        <p id="adminResult"></p>
+    </div>
+
+    <script>
+        let currentUser = null;
+
+        function login() {
+            fetch("http://127.0.0.1:5000/login", {
+                method: "POST",
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: loginEmail.value, password: loginPass.value })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    loginResult.innerHTML = data.message;
+                    if (data.user_id) { currentUser = data.user_id; }
+                })
+        }
+
+        function logout() {
+            currentUser = null;
+            alert("Logged out");
+        }
+
+        function compare() {
+            fetch("http://127.0.0.1:5000/compare-all")
+                .then(res => res.json())
+                .then(data => {
+                    let out = "";
+                    data.forEach(d => {
+                        out += "<b>" + d.destination + "</b> Cheapest: ₹" + d.cheapest + " Saved: ₹" + d.saved + "<br>";
+                    });
+                    compareResult.innerHTML = out;
+                });
+        }
+
+        function book() {
+            fetch(`http://127.0.0.1:5000/book/${currentUser}/${packageId.value}`)
+                .then(res => res.json())
+                .then(data => bookResult.innerHTML = data.message)
+        }
+
+        function checkFrequent() {
+            fetch(`http://127.0.0.1:5000/frequent-reward/${currentUser}`)
+                .then(res => res.json())
+                .then(data => frequentResult.innerHTML = data.status + " | " + data.bookings_done)
+        }
+
+        function addDestination() {
+            fetch("http://127.0.0.1:5000/admin/add-destination", {
+                method: "POST",
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ destination: newDest.value, price: newPrice.value })
+            })
+                .then(res => res.json())
+                .then(data => adminResult.innerHTML = data.message)
+        }
+    </script>
+
+</body>
+
+</html>
